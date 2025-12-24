@@ -1,13 +1,37 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from './components/Layout';
 import Dashboard from './components/Dashboard';
 import Members from './components/Members';
 import Finance from './components/Finance';
-import { HeartHandshake, Briefcase, Settings } from 'lucide-react';
+import Donations from './components/Donations';
+import Salary from './components/Salary';
+import Auth from './components/Auth';
+import { Settings as SettingsIcon } from 'lucide-react';
 
 const App: React.FC = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
+
+  // Check storage for pseudo-session
+  useEffect(() => {
+    const auth = localStorage.getItem('nurmasjid_auth');
+    if (auth === 'true') setIsAuthenticated(true);
+  }, []);
+
+  const handleLogin = () => {
+    localStorage.setItem('nurmasjid_auth', 'true');
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('nurmasjid_auth');
+    setIsAuthenticated(false);
+  };
+
+  if (!isAuthenticated) {
+    return <Auth onLogin={handleLogin} />;
+  }
 
   const renderContent = () => {
     switch (activeTab) {
@@ -18,63 +42,78 @@ const App: React.FC = () => {
       case 'finance':
         return <Finance />;
       case 'donations':
-        return (
-          <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-4">
-            <div className="w-20 h-20 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2">
-              <HeartHandshake size={40} />
-            </div>
-            <h2 className="text-2xl font-bold text-slate-800">Donations Module</h2>
-            <p className="text-slate-500 max-w-sm">Manage Zakat, Sadaqah, and General donations. This module is under active refinement for a better user experience.</p>
-            <button className="px-8 py-3 bg-emerald-700 text-white rounded-xl shadow-lg font-semibold hover:bg-emerald-800 transition-all">
-              Initialize Fundraiser
-            </button>
-          </div>
-        );
+        return <Donations />;
       case 'salary':
-        return (
-          <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-4">
-            <div className="w-20 h-20 rounded-full bg-amber-50 flex items-center justify-center text-amber-600 mb-2">
-              <Briefcase size={40} />
-            </div>
-            <h2 className="text-2xl font-bold text-slate-800">Salary Management</h2>
-            <p className="text-slate-500 max-w-sm">Track salaries for Imams, Muezzins, and Staff members with automated reminders and receipt generation.</p>
-          </div>
-        );
+        return <Salary />;
       case 'settings':
         return (
-          <div className="max-w-4xl mx-auto space-y-8 pb-20 lg:pb-0">
-             <div className="glass p-8 rounded-2xl shadow-sm">
-                <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center space-x-2">
-                  <Settings size={22} className="text-slate-400" />
-                  <span>General Settings</span>
+          <div className="max-w-4xl mx-auto space-y-8 pb-20 lg:pb-0 animate-in fade-in duration-500">
+             <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <h3 className="text-xl font-bold text-slate-800 mb-8 flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-500">
+                    <SettingsIcon size={20} />
+                  </div>
+                  <span>Masjid Profile Settings</span>
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-500 ml-1">Masjid Name</label>
-                    <input type="text" defaultValue="Grand Masjid Al-Noor" className="w-full px-4 py-2.5 glass border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-slate-600 ml-1">Masjid Name</label>
+                    <input type="text" defaultValue="Grand Masjid Al-Noor" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-500 ml-1">Contact Email</label>
-                    <input type="email" defaultValue="admin@alnoormasjid.org" className="w-full px-4 py-2.5 glass border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-slate-600 ml-1">Official Email</label>
+                    <input type="email" defaultValue="contact@alnoormasjid.org" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-500 ml-1">Address</label>
-                    <input type="text" defaultValue="123 Faith Street, Cityville" className="w-full px-4 py-2.5 glass border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-slate-600 ml-1">Phone Number</label>
+                    <input type="text" defaultValue="+1 (555) 123-4567" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-500 ml-1">Currency</label>
-                    <select className="w-full px-4 py-2.5 glass border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-slate-600 ml-1">Preferred Currency</label>
+                    <select className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all appearance-none cursor-pointer">
                       <option>USD ($)</option>
                       <option>EUR (€)</option>
                       <option>SAR (SR)</option>
-                      <option>AED (DH)</option>
+                      <option>PKR (Rs)</option>
                     </select>
                   </div>
+                  <div className="md:col-span-2 space-y-3">
+                    <label className="text-sm font-semibold text-slate-600 ml-1">Physical Address</label>
+                    <textarea rows={3} defaultValue="123 Faith Avenue, Islamic District, City 90210" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 transition-all resize-none"></textarea>
+                  </div>
                 </div>
-                <div className="mt-10 pt-6 border-t border-slate-100 flex justify-end">
-                  <button className="px-10 py-3 bg-emerald-700 text-white rounded-xl shadow-lg font-semibold hover:bg-emerald-800 transition-all">
-                    Save Changes
+
+                <div className="mt-12 pt-8 border-t border-slate-100 flex justify-end space-x-4">
+                  <button className="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-all">
+                    Reset Changes
                   </button>
+                  <button className="px-10 py-3 bg-emerald-700 text-white rounded-xl shadow-lg shadow-emerald-700/20 font-bold hover:bg-emerald-800 transition-all">
+                    Update Profile
+                  </button>
+                </div>
+             </div>
+
+             <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <h3 className="text-xl font-bold text-slate-800 mb-2">Notification Preferences</h3>
+                <p className="text-sm text-slate-500 mb-8">Control what updates you receive via email and dashboard</p>
+                
+                <div className="space-y-6">
+                  {[
+                    { title: 'New Donation Alerts', desc: 'Get notified as soon as a donation is recorded' },
+                    { title: 'Monthly Salary Reminders', desc: 'Alerts for upcoming and pending staff salaries' },
+                    { title: 'Weekly Financial Summaries', desc: 'Receive a report every Friday of mosque income/expenses' }
+                  ].map((item, idx) => (
+                    <div key={idx} className="flex items-center justify-between">
+                      <div>
+                        <p className="font-bold text-slate-800">{item.title}</p>
+                        <p className="text-sm text-slate-500">{item.desc}</p>
+                      </div>
+                      <div className="w-12 h-6 bg-emerald-100 rounded-full relative cursor-pointer border-2 border-emerald-700 transition-all">
+                        <div className="absolute right-1 top-1 w-3 h-3 bg-emerald-700 rounded-full"></div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
              </div>
           </div>
@@ -85,7 +124,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <Layout activeTab={activeTab} setActiveTab={setActiveTab}>
+    <Layout activeTab={activeTab} setActiveTab={setActiveTab} onLogout={handleLogout}>
       {renderContent()}
     </Layout>
   );

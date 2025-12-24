@@ -17,6 +17,7 @@ export interface Member {
   status: 'ACTIVE' | 'INACTIVE';
   totalContributed: number;
   joinDate: string;
+  email?: string;
 }
 
 export interface Donation {
@@ -47,4 +48,14 @@ export interface SalaryRecord {
   amount: number;
   status: 'PAID' | 'UNPAID';
   paymentDate?: string;
+  role: string;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'INFO' | 'WARNING' | 'SUCCESS';
+  time: string;
+  isRead: boolean;
 }
